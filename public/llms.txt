@@ -1,0 +1,25 @@
+# InternSignal
+
+> Open-access, zero-login live tech internship directory for college students. Updated every 15 minutes directly from official Greenhouse and Ashby employer career boards.
+
+## Summary
+- **Audience**: College and university students seeking paid technical internships (Software Engineering, AI & Machine Learning, Data & Analytics, Quantitative Tech, Product & Design).
+- **Access Model**: 100% free, zero login required, no account walls, direct links to official company application portals.
+- **Data Freshness**: Synced every 15 minutes from live Greenhouse and Ashby ATS APIs; closed requisitions are removed automatically.
+- **Role Scope**: Strictly technical roles; non-technical corporate roles are filtered out.
+
+## Primary Pages
+- [Home & Live Preview](https://internsignal.vercel.app/): Interactive preview of live tech internships, pay band benchmarks, recruiting calendar, comparison matrix, and student FAQ.
+- [Full Live Directory](https://internsignal.vercel.app/internships): Searchable directory of all active tech internship roles with company logos, work modes (Remote, Hybrid, On-site), and direct application URLs.
+
+## Tech Tracks
+- [Software Engineering Internships](https://internsignal.vercel.app/internships?category=Software%20Engineering): Typical US hourly band $48–$66/hr (peak window Aug–Nov).
+- [AI & Machine Learning Internships](https://internsignal.vercel.app/internships?category=AI%20%26%20Machine%20Learning): Typical US hourly band $60–$85/hr (peak window Aug–Dec).
+- [Data & Analytics Internships](https://internsignal.vercel.app/internships?category=Data%20%26%20Analytics): Typical US hourly band $45–$65/hr (peak window Sep–Jan).
+- [Quantitative Tech Internships](https://internsignal.vercel.app/internships?category=Quantitative%20Tech): Typical US hourly band $95–$135/hr (peak window Jul–Oct).
+- [Product & Design Internships](https://internsignal.vercel.app/internships?category=Product%20%26%20Design): Typical US hourly band $44–$60/hr (peak window Oct–Feb).
+
+## Work Modes
+- [Remote Tech Internships](https://internsignal.vercel.app/internships?workMode=Remote)
+- [Hybrid Tech Internships](https://internsignal.vercel.app/internships?workMode=Hybrid)
+- [On-site Tech Internships](https://internsignal.vercel.app/internships?workMode=On-site)

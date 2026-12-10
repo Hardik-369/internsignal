@@ -1,0 +1,6 @@
+{
+  "name": "InternDork",
+  "description": "InternSignal — Open-access, zero-login live tech internship directory synced every 15 minutes from official ATS boards across Software Engineering, AI & ML, Data, Quantitative Tech, and Product & Design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
