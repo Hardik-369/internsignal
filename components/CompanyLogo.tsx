@@ -181,6 +181,96 @@ const BRAND_META: Record<
     fg: 'text-white',
     border: 'border-[#5865F2]',
   },
+  airbnb: {
+    bg: 'bg-[#FFF1F2]',
+    fg: 'text-[#FF5A5F]',
+    border: 'border-[#FECDD3]',
+    monogram: 'AB',
+  },
+  roblox: {
+    bg: 'bg-[#090D16]',
+    fg: 'text-white',
+    border: 'border-[#090D16]',
+    monogram: 'RB',
+  },
+  samsara: {
+    bg: 'bg-[#EFF6FF]',
+    fg: 'text-[#0066FF]',
+    border: 'border-[#BFDBFE]',
+    monogram: 'SM',
+  },
+  verkada: {
+    bg: 'bg-[#F8FAFC]',
+    fg: 'text-[#090D16]',
+    border: 'border-slate-300',
+    monogram: 'VK',
+  },
+  waymo: {
+    bg: 'bg-[#ECFDF5]',
+    fg: 'text-[#059669]',
+    border: 'border-[#A7F3D0]',
+    monogram: 'WM',
+  },
+  spacex: {
+    bg: 'bg-[#090D16]',
+    fg: 'text-[#60A5FA]',
+    border: 'border-[#090D16]',
+    monogram: 'SX',
+  },
+  block: {
+    bg: 'bg-[#F8FAFC]',
+    fg: 'text-[#090D16]',
+    border: 'border-slate-300',
+    monogram: 'SQ',
+  },
+  replit: {
+    bg: 'bg-[#FFF7ED]',
+    fg: 'text-[#F26207]',
+    border: 'border-[#FED7AA]',
+    monogram: 'RP',
+  },
+  modal: {
+    bg: 'bg-[#F0FDF4]',
+    fg: 'text-[#15803D]',
+    border: 'border-[#BBF7D0]',
+    monogram: 'MD',
+  },
+  benchling: {
+    bg: 'bg-[#EEF2FF]',
+    fg: 'text-[#4338CA]',
+    border: 'border-[#C7D2FE]',
+    monogram: 'BN',
+  },
+  palantir: {
+    bg: 'bg-[#090D16]',
+    fg: 'text-white',
+    border: 'border-[#090D16]',
+    monogram: 'PL',
+  },
+  zoox: {
+    bg: 'bg-[#F0F9FF]',
+    fg: 'text-[#0284C7]',
+    border: 'border-[#BAE6FD]',
+    monogram: 'ZX',
+  },
+  lucidmotors: {
+    bg: 'bg-[#090D16]',
+    fg: 'text-[#E2E8F0]',
+    border: 'border-[#090D16]',
+    monogram: 'LC',
+  },
+  riotgames: {
+    bg: 'bg-[#FEF2F2]',
+    fg: 'text-[#D13639]',
+    border: 'border-[#FECACA]',
+    monogram: 'RG',
+  },
+  mercury: {
+    bg: 'bg-[#EEF2FF]',
+    fg: 'text-[#4F46E5]',
+    border: 'border-[#C7D2FE]',
+    monogram: 'MC',
+  },
 };
 
 function getInitials(company: string): string {

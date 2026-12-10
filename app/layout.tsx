@@ -22,7 +22,7 @@ const BASE_URL = process.env.APP_URL || 'https://internsignal.vercel.app';
 const SITE_TITLE =
   'InternSignal – Live Tech Internships for College Students';
 const SITE_DESCRIPTION =
-  'Browse live 2027 tech internships across Software Engineering, AI & ML, Data, Quantitative Tech, and Product Design—synced every 15 minutes from official employer portals with zero login.';
+  'Browse fresh 2027 tech internships posted in the past 7 days across Software Engineering, AI & ML, Data, Quantitative Tech, and Product Design—cached 48 hours with zero-login browser bookmarks.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -113,9 +113,9 @@ const structuredDataGraph = {
         priceCurrency: 'USD',
       },
       featureList: [
-        '15-minute live ATS feed across Software Engineering, AI/ML, Data, Quant Tech, and Product Design',
-        'Zero-login open directory linking directly to official Greenhouse and Ashby portals',
-        'Company logos, official job descriptions, disclosed pay bands, and direct apply links',
+        'Past-7-day live ATS fetch across Software Engineering, AI/ML, Data, Quant Tech, and Product Design',
+        '48-hour live cache synced every 15 minutes from official career boards',
+        'Zero-login browser bookmarks to save roles beyond the 48-hour cache',
       ],
     },
     {

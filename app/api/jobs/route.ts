@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
         ...(payload.nextSyncAt
           ? { 'X-Next-Sync-At': payload.nextSyncAt }
           : {}),
-        'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800',
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
       },
     });
   } catch (error) {

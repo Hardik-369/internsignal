@@ -1,7 +1,7 @@
 import { getLiveJobs } from '@/lib/live-jobs';
 import { HomeClient } from '@/components/HomeClient';
 
-export const revalidate = 900;
+export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const initialData = await getLiveJobs();

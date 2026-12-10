@@ -26,6 +26,8 @@ import {
 } from '@/data/internships';
 import { SiteHeader } from '@/components/SiteHeader';
 import { CompanyLogo } from '@/components/CompanyLogo';
+import { SaveJobButton } from '@/components/SaveJobButton';
+import { useSavedJobs } from '@/hooks/use-saved-jobs';
 
 interface HeroSectionProps {
   jobs: LiveJobListing[];
@@ -60,6 +62,7 @@ export function HeroSection({
   const heroRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState('');
+  const { savedJobs } = useSavedJobs();
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -143,11 +146,11 @@ export function HeroSection({
                 stroke={1.5}
                 aria-hidden="true"
               />
-              <span>{jobs.length} Live Tech Internships</span>
+              <span>{jobs.length} Fresh Roles (Past 7 Days)</span>
               <span aria-hidden="true" className="text-slate-300">
                 ·
               </span>
-              <span>{activeCompanies} Active Tech Employers</span>
+              <span>48h Cache</span>
               <span aria-hidden="true" className="text-slate-300">
                 ·
               </span>
@@ -229,14 +232,15 @@ export function HeroSection({
               <div className="space-y-3 border-b border-slate-200 bg-[#F8FAFC] px-4 py-3.5 sm:px-5">
                 {/* Row 1: Wide Search Bar + Refresh */}
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                  <div className="relative flex-1">
+                  <div className="relative flex flex-1 items-center">
                     <IconSearch
-                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
                       stroke={1.5}
                       aria-hidden="true"
                     />
                     <input
-                      type="search"
+                      type="text"
+                      role="searchbox"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search company (Stripe, Databricks, Notion), tech role, or city..."
@@ -248,7 +252,7 @@ export function HeroSection({
                         type="button"
                         onClick={() => setSearchQuery('')}
                         aria-label="Clear search query"
-                        className="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-slate-100 hover:text-[#090D16]"
+                        className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-slate-100 hover:text-[#090D16]"
                       >
                         <IconX className="h-3.5 w-3.5" stroke={1.75} aria-hidden="true" />
                       </button>
@@ -401,6 +405,7 @@ export function HeroSection({
                           </td>
                           <td className="py-3.5 pr-5 pl-4 text-right">
                             <div className="inline-flex items-center gap-2">
+                              <SaveJobButton job={row} variant="icon" />
                               <Link
                                 href={`/internships/${row.id}`}
                                 className="rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-[#475569] transition-colors hover:border-slate-300 hover:text-[#090D16]"
@@ -432,10 +437,20 @@ export function HeroSection({
 
               {/* Table Footer Bar */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-[#F8FAFC] px-5 py-3 text-xs text-[#64748B]">
-                <span className="font-mono tabular-nums">
-                  Showing {visibleRows.length} of {filteredRows.length} live tech
-                  roles
-                </span>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-mono tabular-nums">
+                    Showing {visibleRows.length} of {filteredRows.length} fresh
+                    roles (past 7d)
+                  </span>
+                  {savedJobs.length > 0 && (
+                    <Link
+                      href="/internships?saved=1"
+                      className="font-mono font-medium text-[#0066FF] hover:underline"
+                    >
+                      Saved ({savedJobs.length})
+                    </Link>
+                  )}
+                </div>
                 <Link
                   href={
                     activeCategory === 'All'
@@ -444,7 +459,7 @@ export function HeroSection({
                   }
                   className="inline-flex items-center gap-1 font-medium text-[#0066FF] transition-colors hover:text-[#0052CC]"
                 >
-                  <span>View all {jobs.length} tech internships</span>
+                  <span>View all {jobs.length} fresh tech internships</span>
                   <IconArrowUpRight
                     className="h-3.5 w-3.5"
                     stroke={1.5}

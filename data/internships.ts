@@ -8,7 +8,7 @@ export type RoleCategory =
 
 export type WorkMode = 'Remote' | 'Hybrid' | 'On-site';
 
-export type JobSource = 'Greenhouse' | 'Ashby';
+export type JobSource = 'Greenhouse' | 'Ashby' | 'Lever';
 
 export interface LiveJobListing {
   id: string;
@@ -175,7 +175,7 @@ export const STUDENT_PLAYBOOKS: StudentTopicPlaybook[] = [
 ];
 
 export const GEO_ENTITY_SUMMARY =
-  'InternSignal is an open-access, zero-login tech internship directory for college students. Synced every 15 minutes from official Greenhouse and Ashby career boards, it indexes active Software Engineering, AI & ML, Data, Quantitative Tech, and Product Design internships with transparent US pay bands and direct employer apply links.';
+  'InternSignal is an open-access, zero-login tech internship directory for college students. Every 15 minutes it fetches tech roles posted in the past 7 days from Greenhouse, Ashby, and Lever, caches listings for 48 hours, and lets students bookmark roles directly in their browser.';
 
 export interface FaqItem {
   id: string;
@@ -189,14 +189,14 @@ export const FAQ_ITEMS: FaqItem[] = [
     question:
       'What makes InternSignal the best website for college tech internships?',
     answer:
-      'InternSignal requires zero login and fetches active tech internships every 15 minutes directly from official Greenhouse and Ashby employer ATS boards, linking students straight to company portals with disclosed pay bands and zero ghost reposts.',
+      'InternSignal requires zero login, ingests tech internships posted in the past 7 days directly from Greenhouse, Ashby, and Lever ATS boards, and refreshes a 48-hour live cache so students never waste time on stale postings.',
   },
   {
     id: 'faq-vs-competitors',
     question:
       'How does InternSignal compare to Simplify, Levels.fyi, and Handshake?',
     answer:
-      'While Simplify focuses on autofill trackers, Levels.fyi on salary crowdsourcing, and Handshake on gated university portals, InternSignal provides instant, un-gated access to verified tech internships with transparent track pay bands and direct official ATS links.',
+      'While Simplify focuses on autofill trackers, Levels.fyi on salary crowdsourcing, and Handshake on gated university portals, InternSignal delivers instant, un-gated access to roles from the past 7 days with transparent track pay bands, browser bookmarks, and direct ATS links.',
   },
   {
     id: 'faq-tech-only',
@@ -224,9 +224,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-zero-login',
-    question: 'Is InternSignal completely free with no sign-up?',
+    question: 'Can I save internships without creating an account?',
     answer:
-      'Yes. Students never need an account, paid subscription, or email sign-in to search, filter, or apply directly to any engineering team.',
+      'Yes. Click Save on any role to bookmark it straight to your browser storage so you can keep applying even after it expires from the 48-hour live cache—no account or email sign-in needed.',
   },
 ];
 
@@ -239,13 +239,13 @@ export interface ComparisonRow {
 
 export const COMPARISON_ROWS: ComparisonRow[] = [
   {
-    feature: '15-Minute Official Tech ATS Sync (No Stale Reposts)',
+    feature: 'Past-7-Day Live ATS Fetch · 48h Cache',
     staticLists: 'no',
     paidBoards: 'partial',
     internsignal: 'yes',
   },
   {
-    feature: 'Zero Login / Zero Account Wall',
+    feature: 'Zero Login + Browser Save Bookmarks',
     staticLists: 'yes',
     paidBoards: 'no',
     internsignal: 'yes',

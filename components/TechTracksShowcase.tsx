@@ -131,8 +131,7 @@ export function TechTracksShowcase({
               boards across {activeCompanies} tech employers.
             </p>
             <p className="mt-2 font-mono text-xs text-[#64748B] tabular-nums">
-              Synced every 15m from Greenhouse &amp; Ashby · {jobs.length} live
-              tech roles
+              Past-7d ATS fetch · 48h cache · {jobs.length} live tech roles
             </p>
           </div>
 

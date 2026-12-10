@@ -5,7 +5,7 @@ import { InternshipsDirectoryClient } from '@/components/InternshipsDirectoryCli
 
 const BASE_URL = process.env.APP_URL || 'https://internsignal.vercel.app';
 
-export const revalidate = 900;
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title:

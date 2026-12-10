@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   IconArrowUpRight,
+  IconBookmark,
   IconCalendarEvent,
   IconExternalLink,
   IconFilterOff,
@@ -27,10 +28,12 @@ import {
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { CompanyLogo } from '@/components/CompanyLogo';
+import { SaveJobButton } from '@/components/SaveJobButton';
 import { Toast } from '@/components/Toast';
+import { useSavedJobs } from '@/hooks/use-saved-jobs';
 
 const WORK_MODES: Array<'All' | WorkMode> = ['All', 'Remote', 'Hybrid', 'On-site'];
-const SOURCES: Array<'All' | JobSource> = ['All', 'Greenhouse', 'Ashby'];
+const SOURCES: Array<'All' | JobSource> = ['All', 'Greenhouse', 'Ashby', 'Lever'];
 
 type SortOption = 'recent' | 'company' | 'source';
 
@@ -42,6 +45,15 @@ function formatPublishedDate(iso: string | null): string {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+  });
+}
+
+function formatSyncTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Just now';
+  return d.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
   });
 }
 
@@ -57,8 +69,11 @@ export function InternshipsDirectoryClient({
   const initialModeParam = searchParams.get('workMode') as WorkMode | null;
   const initialSourceParam = searchParams.get('source') as JobSource | null;
   const initialQueryParam = searchParams.get('q') || '';
+  const initialSavedParam = searchParams.get('saved') === '1';
 
+  const { savedJobs, clearSaved } = useSavedJobs();
   const [data, setData] = useState<LiveJobsResponse>(initialData);
+  const [savedOnly, setSavedOnly] = useState(initialSavedParam);
   const [category, setCategory] = useState<RoleCategory>(
     initialCatParam && ROLE_CATEGORIES.includes(initialCatParam)
       ? initialCatParam
@@ -125,7 +140,8 @@ export function InternshipsDirectoryClient({
 
   const filteredEntries = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const list = data.jobs.filter((entry) => {
+    const baseList = savedOnly ? savedJobs : data.jobs;
+    const list = baseList.filter((entry) => {
       if (category !== 'All' && entry.category !== category) return false;
       if (workMode !== 'All' && entry.workMode !== workMode) return false;
       if (sourceFilter !== 'All' && entry.source !== sourceFilter) return false;
@@ -159,7 +175,7 @@ export function InternshipsDirectoryClient({
       if (tB !== tA) return tB - tA;
       return a.company.localeCompare(b.company);
     });
-  }, [data.jobs, category, workMode, sourceFilter, searchQuery, sortBy]);
+  }, [savedOnly, savedJobs, data.jobs, category, workMode, sourceFilter, searchQuery, sortBy]);
 
   const displayedEntries = filteredEntries.slice(0, visibleLimit);
 
@@ -210,11 +226,11 @@ export function InternshipsDirectoryClient({
                   stroke={1.5}
                   aria-hidden="true"
                 />
-                <span>{data.jobs.length} Live Tech Internships</span>
+                <span>{data.jobs.length} Fresh Tech Roles (Past 7 Days)</span>
                 <span aria-hidden="true" className="text-slate-300">
                   ·
                 </span>
-                <span>{data.activeCompanies} Active Tech Employers</span>
+                <span>48h Cache</span>
                 <span aria-hidden="true" className="text-slate-300">
                   ·
                 </span>
@@ -230,13 +246,20 @@ export function InternshipsDirectoryClient({
               </h1>
 
               <p className="mt-3 max-w-xl text-base leading-relaxed text-[#475569]">
-                Software engineering, AI/ML, data, quantitative tech, and
-                product design internships fetched directly from official
-                company career boards.
+                Fetched from the past 7 days of official ATS postings and kept
+                in live cache for 48 hours. Bookmark any role below to keep it
+                saved in your browser.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-mono text-xs text-[#64748B] tabular-nums">
+                Synced{' '}
+                <time dateTime={data.fetchedAt} suppressHydrationWarning>
+                  {formatSyncTime(data.fetchedAt)}
+                </time>{' '}
+                · {data.sourcesChecked} boards
+              </span>
               <button
                 type="button"
                 onClick={handleRefresh}
@@ -279,37 +302,40 @@ export function InternshipsDirectoryClient({
               className="pointer-events-none absolute -top-2 -right-2 z-20 hidden h-4 w-4 text-slate-300 sm:block"
             />
 
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-              <div className="relative lg:col-span-5">
-                <IconSearch
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#64748B]"
-                  stroke={1.5}
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setVisibleLimit(24);
-                  }}
-                  placeholder="Search company, tech role, or city..."
-                  aria-label="Search full tech internship directory"
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-10 pl-10 text-sm text-[#090D16] placeholder:text-[#64748B] focus:border-[#0066FF] focus:outline-none focus:ring-2 focus:ring-[#0066FF]/15"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery('');
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-5">
+                <div className="relative flex w-full items-center">
+                  <IconSearch
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                    stroke={1.5}
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    role="searchbox"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
                       setVisibleLimit(24);
                     }}
-                    aria-label="Clear search query"
-                    className="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-slate-100 hover:text-[#090D16]"
-                  >
-                    <IconX className="h-3.5 w-3.5" stroke={1.75} aria-hidden="true" />
-                  </button>
-                )}
+                    placeholder="Search company, tech role, or city..."
+                    aria-label="Search full tech internship directory"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-10 pl-10 text-sm text-[#090D16] placeholder:text-[#64748B] focus:border-[#0066FF] focus:outline-none focus:ring-2 focus:ring-[#0066FF]/15"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setVisibleLimit(24);
+                      }}
+                      aria-label="Clear search query"
+                      className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-slate-100 hover:text-[#090D16]"
+                    >
+                      <IconX className="h-3.5 w-3.5" stroke={1.75} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 lg:col-span-7 lg:justify-end">
@@ -399,10 +425,57 @@ export function InternshipsDirectoryClient({
                 ))}
               </div>
 
-              <span className="font-mono text-xs text-[#64748B] tabular-nums">
-                Showing {displayedEntries.length} of {filteredEntries.length}{' '}
-                tech roles
-              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSavedOnly(false);
+                      setVisibleLimit(24);
+                    }}
+                    className={`cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                      !savedOnly
+                        ? 'bg-[#090D16] text-white'
+                        : 'text-[#475569] hover:text-[#090D16]'
+                    }`}
+                  >
+                    Live Feed ({data.jobs.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSavedOnly(true);
+                      setVisibleLimit(24);
+                    }}
+                    className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                      savedOnly
+                        ? 'bg-[#0066FF] text-white'
+                        : 'text-[#475569] hover:text-[#090D16]'
+                    }`}
+                  >
+                    <IconBookmark className="h-3.5 w-3.5" stroke={1.5} aria-hidden="true" />
+                    <span>Saved ({savedJobs.length})</span>
+                  </button>
+                </div>
+
+                {savedOnly && savedJobs.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearSaved();
+                      showToast('Cleared all saved roles');
+                    }}
+                    className="cursor-pointer font-mono text-xs text-[#64748B] underline-offset-2 hover:text-[#090D16] hover:underline"
+                  >
+                    Clear saved
+                  </button>
+                )}
+
+                <span className="font-mono text-xs text-[#64748B] tabular-nums">
+                  Showing {displayedEntries.length} of {filteredEntries.length}{' '}
+                  roles
+                </span>
+              </div>
             </div>
           </div>
 
@@ -411,14 +484,24 @@ export function InternshipsDirectoryClient({
             {displayedEntries.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-12 text-center">
                 <p className="text-base font-semibold text-[#090D16]">
-                  No live tech internships matched your filters.
+                  {savedOnly
+                    ? 'No saved tech internships yet.'
+                    : 'No fresh tech internships matched your filters.'}
                 </p>
                 <p className="mt-2 text-sm text-[#475569]">
-                  Try clearing your search keyword, work mode, or track filter.
+                  {savedOnly
+                    ? 'Click Save on any live role to keep it bookmarked in your browser beyond the 48-hour cache.'
+                    : 'Try clearing your search keyword, work mode, or track filter.'}
                 </p>
                 <button
                   type="button"
-                  onClick={resetFilters}
+                  onClick={() => {
+                    if (savedOnly) {
+                      setSavedOnly(false);
+                    } else {
+                      resetFilters();
+                    }
+                  }}
                   className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#090D16] px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#0066FF]"
                 >
                   <IconFilterOff
@@ -426,7 +509,9 @@ export function InternshipsDirectoryClient({
                     stroke={1.5}
                     aria-hidden="true"
                   />
-                  <span>Reset All Filters</span>
+                  <span>
+                    {savedOnly ? 'Back to Live Feed' : 'Reset All Filters'}
+                  </span>
                 </button>
               </div>
             ) : (
@@ -512,17 +597,30 @@ export function InternshipsDirectoryClient({
                       </div>
 
                       <div className="flex flex-wrap gap-2 lg:flex-col">
-                        <Link
-                          href={`/internships/${entry.id}`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-xs font-medium text-[#090D16] transition-colors hover:border-[#0066FF] hover:bg-white hover:text-[#0066FF]"
-                        >
-                          <span>Full Role Description</span>
-                          <IconArrowUpRight
-                            className="h-3.5 w-3.5"
-                            stroke={1.5}
-                            aria-hidden="true"
+                        <div className="flex flex-1 gap-2">
+                          <SaveJobButton
+                            job={entry}
+                            variant="pill"
+                            onToggle={(saved) =>
+                              showToast(
+                                saved
+                                  ? 'Saved to your browser'
+                                  : 'Removed from saved roles'
+                              )
+                            }
                           />
-                        </Link>
+                          <Link
+                            href={`/internships/${entry.id}`}
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2 text-xs font-medium text-[#090D16] transition-colors hover:border-[#0066FF] hover:bg-white hover:text-[#0066FF]"
+                          >
+                            <span>Full Details</span>
+                            <IconArrowUpRight
+                              className="h-3.5 w-3.5"
+                              stroke={1.5}
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </div>
                         <a
                           href={entry.applyUrl}
                           target="_blank"

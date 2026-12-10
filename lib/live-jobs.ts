@@ -127,6 +127,76 @@ const GREENHOUSE_BOARDS: BoardConfig[] = [
     domain: 'mongodb.com',
     boardUrl: 'https://www.mongodb.com/careers',
   },
+  {
+    token: 'airbnb',
+    company: 'Airbnb',
+    brandKey: 'airbnb',
+    domain: 'airbnb.com',
+    boardUrl: 'https://careers.airbnb.com/',
+  },
+  {
+    token: 'roblox',
+    company: 'Roblox',
+    brandKey: 'roblox',
+    domain: 'roblox.com',
+    boardUrl: 'https://careers.roblox.com/',
+  },
+  {
+    token: 'samsara',
+    company: 'Samsara',
+    brandKey: 'samsara',
+    domain: 'samsara.com',
+    boardUrl: 'https://www.samsara.com/company/careers',
+  },
+  {
+    token: 'verkada',
+    company: 'Verkada',
+    brandKey: 'verkada',
+    domain: 'verkada.com',
+    boardUrl: 'https://www.verkada.com/careers/',
+  },
+  {
+    token: 'waymo',
+    company: 'Waymo',
+    brandKey: 'waymo',
+    domain: 'waymo.com',
+    boardUrl: 'https://waymo.com/careers/',
+  },
+  {
+    token: 'spacex',
+    company: 'SpaceX',
+    brandKey: 'spacex',
+    domain: 'spacex.com',
+    boardUrl: 'https://www.spacex.com/careers',
+  },
+  {
+    token: 'block',
+    company: 'Block',
+    brandKey: 'block',
+    domain: 'block.xyz',
+    boardUrl: 'https://block.xyz/careers',
+  },
+  {
+    token: 'lucidmotors',
+    company: 'Lucid Motors',
+    brandKey: 'lucidmotors',
+    domain: 'lucidmotors.com',
+    boardUrl: 'https://lucidmotors.com/careers',
+  },
+  {
+    token: 'riotgames',
+    company: 'Riot Games',
+    brandKey: 'riotgames',
+    domain: 'riotgames.com',
+    boardUrl: 'https://www.riotgames.com/en/work-with-us',
+  },
+  {
+    token: 'mercury',
+    company: 'Mercury',
+    brandKey: 'mercury',
+    domain: 'mercury.com',
+    boardUrl: 'https://mercury.com/jobs',
+  },
 ];
 
 const ASHBY_BOARDS: BoardConfig[] = [
@@ -157,6 +227,44 @@ const ASHBY_BOARDS: BoardConfig[] = [
     brandKey: 'snowflake',
     domain: 'snowflake.com',
     boardUrl: 'https://careers.snowflake.com/',
+  },
+  {
+    token: 'replit',
+    company: 'Replit',
+    brandKey: 'replit',
+    domain: 'replit.com',
+    boardUrl: 'https://replit.com/careers',
+  },
+  {
+    token: 'modal',
+    company: 'Modal',
+    brandKey: 'modal',
+    domain: 'modal.com',
+    boardUrl: 'https://modal.com/careers',
+  },
+  {
+    token: 'benchling',
+    company: 'Benchling',
+    brandKey: 'benchling',
+    domain: 'benchling.com',
+    boardUrl: 'https://www.benchling.com/careers',
+  },
+];
+
+const LEVER_BOARDS: BoardConfig[] = [
+  {
+    token: 'palantir',
+    company: 'Palantir',
+    brandKey: 'palantir',
+    domain: 'palantir.com',
+    boardUrl: 'https://www.palantir.com/careers/',
+  },
+  {
+    token: 'zoox',
+    company: 'Zoox',
+    brandKey: 'zoox',
+    domain: 'zoox.com',
+    boardUrl: 'https://zoox.com/careers/',
   },
 ];
 
@@ -376,6 +484,23 @@ interface AshbyJobRaw {
   };
 }
 
+interface LeverJobRaw {
+  id: string;
+  text?: string;
+  categories?: {
+    commitment?: string;
+    department?: string;
+    location?: string;
+    team?: string;
+  };
+  workplaceType?: string;
+  createdAt?: number;
+  hostedUrl?: string;
+  applyUrl?: string;
+  descriptionPlain?: string;
+  lists?: Array<{ text?: string; content?: string }>;
+}
+
 async function fetchWithTimeout(url: string, timeoutMs = 6000): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -383,7 +508,7 @@ async function fetchWithTimeout(url: string, timeoutMs = 6000): Promise<Response
     return await fetch(url, {
       signal: controller.signal,
       headers: { Accept: 'application/json', 'User-Agent': 'InternSignal/1.0' },
-      next: { revalidate: 900 },
+      cache: 'no-store',
     });
   } finally {
     clearTimeout(timer);
@@ -475,11 +600,70 @@ async function fetchAshbyBoard(board: BoardConfig): Promise<LiveJobListing[]> {
     });
 }
 
-const SYNC_COOLDOWN_MS = 15 * 60 * 1000; // 15 minutes
-const MAX_DETAIL_CACHE = 250;
+async function fetchLeverBoard(board: BoardConfig): Promise<LiveJobListing[]> {
+  const url = `https://api.lever.co/v0/postings/${board.token}?mode=json`;
+  const res = await fetchWithTimeout(url);
+  if (!res.ok) return [];
+  const data = (await res.json()) as LeverJobRaw[];
+  const jobs = Array.isArray(data) ? data : [];
+
+  return jobs
+    .filter((job) => {
+      if (typeof job.text !== 'string') return false;
+      const isIntern =
+        INTERN_TITLE_REGEX.test(job.text) ||
+        /\b(intern|internship|co-op)\b/i.test(job.categories?.commitment || '');
+      if (!isIntern) return false;
+      const dept = job.categories?.department || job.categories?.team || '';
+      return isTechInternship(job.text, dept);
+    })
+    .map((job) => {
+      const title = (job.text || '').trim();
+      const dept = (
+        job.categories?.department ||
+        job.categories?.team ||
+        'Engineering'
+      ).trim();
+      const loc = (job.categories?.location || 'Multiple Locations').trim();
+      const publishedAt =
+        typeof job.createdAt === 'number' && Number.isFinite(job.createdAt)
+          ? new Date(job.createdAt).toISOString()
+          : null;
+
+      return {
+        id: `lever-${board.token}-${job.id}`,
+        source: 'Lever',
+        company: board.company,
+        brandKey: board.brandKey,
+        companyDomain: board.domain,
+        role: title,
+        department: dept,
+        category: classifyTechCategory(title, dept),
+        location: loc,
+        workMode: inferWorkMode(title, loc, job.workplaceType),
+        compensation: extractCompensationFromText(job.descriptionPlain || ''),
+        publishedAt,
+        applyUrl: safeHttpUrl(job.hostedUrl || job.applyUrl, board.boardUrl),
+        boardUrl: board.boardUrl,
+      };
+    });
+}
+
+const SYNC_COOLDOWN_MS = 15 * 60 * 1000; // 15 minutes API sync rate limit
+const FETCH_WINDOW_MS = 7 * 24 * 60 * 60 * 1000; // Fetch ONLY postings from past 7 days
+const CACHE_RETENTION_MS = 48 * 60 * 60 * 1000; // Keep cached postings for 48 hours
+const MAX_JOB_AGE_MS = 7 * 24 * 60 * 60 * 1000; // Hard cap: never show postings older than 7 days
+const FUTURE_SKEW_TOLERANCE_MS = 5 * 60 * 1000;
+const MAX_DETAIL_CACHE = 350;
+
+interface CachedJobEntry {
+  job: LiveJobListing;
+  cachedAtMs: number;
+  expiresAtMs: number;
+}
 
 interface LiveSyncCache {
-  payload: LiveJobsResponse | null;
+  cachedJobs: Map<string, CachedJobEntry>;
   lastSyncedAtMs: number;
   inFlight: Promise<LiveJobsResponse> | null;
   details: Map<string, { data: LiveJobDetail; expiresAtMs: number }>;
@@ -492,64 +676,125 @@ const globalSyncStore = globalThis as typeof globalThis & {
 const syncCache: LiveSyncCache =
   globalSyncStore.__internsignalLiveSyncCache ??
   (globalSyncStore.__internsignalLiveSyncCache = {
-    payload: null,
+    cachedJobs: new Map(),
     lastSyncedAtMs: 0,
     inFlight: null,
     details: new Map(),
   });
 
-async function runUpstreamSync(): Promise<LiveJobsResponse> {
-  const tasks: Array<Promise<LiveJobListing[]>> = [
-    ...GREENHOUSE_BOARDS.map((b) => fetchGreenhouseBoard(b)),
-    ...ASHBY_BOARDS.map((b) => fetchAshbyBoard(b)),
-  ];
+// Handle HMR or pre-existing singleton shape without cachedJobs
+if (!syncCache.cachedJobs) {
+  syncCache.cachedJobs = new Map();
+}
 
-  const settled = await Promise.allSettled(tasks);
-  const allJobs: LiveJobListing[] = [];
+function parseTimestampMs(iso: string | null): number | null {
+  if (!iso) return null;
+  const parsed = Date.parse(iso);
+  return Number.isFinite(parsed) ? parsed : null;
+}
 
-  for (const result of settled) {
-    if (result.status === 'fulfilled') {
-      allJobs.push(...result.value);
+function isWithinFetchWindow7d(iso: string | null, now: number): boolean {
+  const ts = parseTimestampMs(iso);
+  if (ts === null) return false;
+  const ageMs = now - ts;
+  return ageMs >= -FUTURE_SKEW_TOLERANCE_MS && ageMs <= FETCH_WINDOW_MS;
+}
+
+function isWithinMaxAge7Days(iso: string | null, now: number): boolean {
+  const ts = parseTimestampMs(iso);
+  if (ts === null) return false;
+  const ageMs = now - ts;
+  return ageMs >= -FUTURE_SKEW_TOLERANCE_MS && ageMs <= MAX_JOB_AGE_MS;
+}
+
+function pruneAndBuildResponse(
+  now: number,
+  cached: boolean
+): LiveJobsResponse {
+  const activeJobs: LiveJobListing[] = [];
+
+  for (const [id, entry] of syncCache.cachedJobs.entries()) {
+    if (
+      entry.expiresAtMs <= now ||
+      !isWithinMaxAge7Days(entry.job.publishedAt, now)
+    ) {
+      syncCache.cachedJobs.delete(id);
+      continue;
     }
+    activeJobs.push(entry.job);
   }
 
-  allJobs.sort((a, b) => {
+  activeJobs.sort((a, b) => {
     const tA = a.publishedAt ? Date.parse(a.publishedAt) : 0;
     const tB = b.publishedAt ? Date.parse(b.publishedAt) : 0;
     if (tB !== tA) return tB - tA;
     return a.company.localeCompare(b.company);
   });
 
-  const uniqueCompanies = new Set(allJobs.map((j) => j.company));
-  const now = Date.now();
-  const response: LiveJobsResponse = {
-    jobs: allJobs,
-    sourcesChecked: GREENHOUSE_BOARDS.length + ASHBY_BOARDS.length,
-    activeCompanies: uniqueCompanies.size,
-    fetchedAt: new Date(now).toISOString(),
-    nextSyncAt: new Date(now + SYNC_COOLDOWN_MS).toISOString(),
-    cached: false,
-  };
+  const uniqueCompanies = new Set(activeJobs.map((j) => j.company));
+  const syncedAt = syncCache.lastSyncedAtMs || now;
 
-  syncCache.payload = response;
+  return {
+    jobs: activeJobs,
+    sourcesChecked:
+      GREENHOUSE_BOARDS.length + ASHBY_BOARDS.length + LEVER_BOARDS.length,
+    activeCompanies: uniqueCompanies.size,
+    fetchedAt: new Date(syncedAt).toISOString(),
+    nextSyncAt: new Date(syncedAt + SYNC_COOLDOWN_MS).toISOString(),
+    cached,
+  };
+}
+
+async function runUpstreamSync(): Promise<LiveJobsResponse> {
+  const tasks: Array<Promise<LiveJobListing[]>> = [
+    ...GREENHOUSE_BOARDS.map((b) => fetchGreenhouseBoard(b)),
+    ...ASHBY_BOARDS.map((b) => fetchAshbyBoard(b)),
+    ...LEVER_BOARDS.map((b) => fetchLeverBoard(b)),
+  ];
+
+  const settled = await Promise.allSettled(tasks);
+  const now = Date.now();
+
+  // Prune any expired (>48h in cache) or stale (>7 days old) entries first
+  for (const [id, entry] of syncCache.cachedJobs.entries()) {
+    if (
+      entry.expiresAtMs <= now ||
+      !isWithinMaxAge7Days(entry.job.publishedAt, now)
+    ) {
+      syncCache.cachedJobs.delete(id);
+    }
+  }
+
+  // Only ingest upstream postings from the past 7 days
+  for (const result of settled) {
+    if (result.status !== 'fulfilled') continue;
+    for (const job of result.value) {
+      if (!isWithinFetchWindow7d(job.publishedAt, now)) continue;
+      const publishedMs = parseTimestampMs(job.publishedAt)!;
+      const expiresAtMs = Math.min(
+        now + CACHE_RETENTION_MS,
+        publishedMs + MAX_JOB_AGE_MS
+      );
+      syncCache.cachedJobs.set(job.id, {
+        job,
+        cachedAtMs: now,
+        expiresAtMs,
+      });
+    }
+  }
+
   syncCache.lastSyncedAtMs = now;
-  return response;
+  return pruneAndBuildResponse(now, false);
 }
 
 export async function getLiveJobs(): Promise<LiveJobsResponse> {
   const now = Date.now();
 
   if (
-    syncCache.payload &&
+    syncCache.lastSyncedAtMs > 0 &&
     now - syncCache.lastSyncedAtMs < SYNC_COOLDOWN_MS
   ) {
-    return {
-      ...syncCache.payload,
-      nextSyncAt: new Date(
-        syncCache.lastSyncedAtMs + SYNC_COOLDOWN_MS
-      ).toISOString(),
-      cached: true,
-    };
+    return pruneAndBuildResponse(now, true);
   }
 
   if (syncCache.inFlight) {
@@ -682,6 +927,63 @@ export async function getLiveJobById(
       compensation: compSummary ? compSummary.trim() : null,
       publishedAt: job.publishedAt || null,
       applyUrl: safeHttpUrl(job.jobUrl || job.applyUrl, board.boardUrl),
+      boardUrl: board.boardUrl,
+      descriptionParagraphs: paragraphs,
+      descriptionBullets: bullets,
+    };
+    setCachedDetail(id, detail);
+    return detail;
+  }
+
+  if (id.startsWith('lever-')) {
+    const rest = id.slice(6);
+    const dashIdx = rest.indexOf('-');
+    if (dashIdx === -1) return null;
+    const token = rest.slice(0, dashIdx);
+    const jobUuid = rest.slice(dashIdx + 1);
+
+    const board = LEVER_BOARDS.find((b) => b.token === token);
+    if (!board || !jobUuid) return null;
+
+    const url = `https://api.lever.co/v0/postings/${board.token}/${jobUuid}`;
+    const res = await fetchWithTimeout(url);
+    if (!res.ok) return null;
+    const job = (await res.json()) as LeverJobRaw;
+    if (!job || typeof job.text !== 'string') return null;
+
+    const title = job.text.trim();
+    const dept = (
+      job.categories?.department ||
+      job.categories?.team ||
+      'Engineering'
+    ).trim();
+    if (!isTechInternship(title, dept)) return null;
+
+    const loc = (job.categories?.location || 'Multiple Locations').trim();
+    const { paragraphs, bullets: plainBullets } = parsePlainDescription(
+      job.descriptionPlain || ''
+    );
+    const listHtml = (job.lists || []).map((l) => l.content || '').join('\n');
+    const { bullets: listBullets } = parseRichHtmlToTextBlocks(listHtml);
+    const bullets = [...listBullets, ...plainBullets].slice(0, 18);
+
+    const detail: LiveJobDetail = {
+      id,
+      source: 'Lever',
+      company: board.company,
+      brandKey: board.brandKey,
+      companyDomain: board.domain,
+      role: title,
+      department: dept,
+      category: classifyTechCategory(title, dept),
+      location: loc,
+      workMode: inferWorkMode(title, loc, job.workplaceType),
+      compensation: extractCompensationFromText(job.descriptionPlain || ''),
+      publishedAt:
+        typeof job.createdAt === 'number' && Number.isFinite(job.createdAt)
+          ? new Date(job.createdAt).toISOString()
+          : null,
+      applyUrl: safeHttpUrl(job.hostedUrl || job.applyUrl, board.boardUrl),
       boardUrl: board.boardUrl,
       descriptionParagraphs: paragraphs,
       descriptionBullets: bullets,

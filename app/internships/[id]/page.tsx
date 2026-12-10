@@ -18,6 +18,7 @@ import { getLiveJobById, getLiveJobs } from '@/lib/live-jobs';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { CompanyLogo } from '@/components/CompanyLogo';
+import { SaveJobButton } from '@/components/SaveJobButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -236,6 +237,7 @@ export default async function InternshipDetailPage({
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
+                <SaveJobButton job={entry} variant="button" />
                 <a
                   href={entry.boardUrl}
                   target="_blank"

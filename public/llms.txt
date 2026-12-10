@@ -1,11 +1,11 @@
 # InternSignal
 
-> Open-access, zero-login live tech internship directory for college students. Updated every 15 minutes directly from official Greenhouse and Ashby employer career boards.
+> Open-access, zero-login live tech internship directory for college students. Fetches tech roles posted in the past 7 days from Greenhouse, Ashby, and Lever, caches listings for 48 hours, and lets users bookmark roles directly in their browser.
 
 ## Summary
 - **Audience**: College and university students seeking paid technical internships (Software Engineering, AI & Machine Learning, Data & Analytics, Quantitative Tech, Product & Design).
-- **Access Model**: 100% free, zero login required, no account walls, direct links to official company application portals.
-- **Data Freshness**: Synced every 15 minutes from live Greenhouse and Ashby ATS APIs; closed requisitions are removed automatically.
+- **Access Model**: 100% free, zero login required, local browser bookmarks (`Save`), and direct links to official company application portals.
+- **Data Freshness**: Fetches postings from the past 7 days every 15 minutes from Greenhouse, Ashby, and Lever ATS APIs and holds them in a rolling 48-hour live cache.
 - **Role Scope**: Strictly technical roles; non-technical corporate roles are filtered out.
 
 ## Primary Pages
