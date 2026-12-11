@@ -137,6 +137,33 @@ export function SiteFooter() {
               Open-access tech internship directory synced every 15 minutes from
               official ATS boards with zero login walls.
             </p>
+
+            {/* Featured Directory Badge */}
+            <div className="mt-5 inline-flex flex-col items-center text-center leading-none">
+              <a
+                href="https://tools.launchllama.co/products/internsignal"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-lg leading-none transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2"
+              >
+                <Image
+                  src="https://tools.launchllama.co/featured-badge.png?v=2"
+                  alt="Launch Llama Tools"
+                  width={200}
+                  height={52}
+                  referrerPolicy="no-referrer"
+                  className="block h-[52px] w-[200px] border-0"
+                />
+              </a>
+              <a
+                href="https://launchmcp.co/?utm_source=badge&utm_medium=referral"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="-mt-0.5 block pt-0 text-[8px] leading-none font-semibold tracking-[0.02em] text-[#64748B] no-underline transition-colors hover:text-[#090D16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF]"
+              >
+                Launch MCP
+              </a>
+            </div>
           </div>
 
           {/* 3 Clean Navigation Columns (lg:col-span-7) */}
